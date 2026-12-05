@@ -15,6 +15,12 @@ python coin-hmm-baum-welch/baum_welch.py --restarts 10        # keep the best of
 python coin-hmm-baum-welch/make_plots.py                      # figures in coin-hmm-baum-welch/plots/
 ```
 
+Folder layout:
+- `plots/`: figures produced by `make_plots.py` (`plots/cache/` holds the saved training runs)
+- `plots/early-versions/`: earlier drafts of the figures, including three single-run
+  convergence curves from different random initializations
+- `results/`: terminal output (learned parameters, 10 runs at 150 vs 500 iterations)
+
 Implementation notes:
 - Training uses **scaled** forward–backward (Rabiner), so it never underflows on long
   sequences; the unscaled `forward` / `backward` are kept for reference and checked
