@@ -1,0 +1,48 @@
+itteration = 150
+
+run: 1 -log-likelihood: -6468.537777053088
+
+run: 2 -log-likelihood: -6467.982374355779
+
+run: 3 -log-likelihood: -6467.982364429142
+
+run: 4 -log-likelihood: -6467.982364428318
+
+run: 5 -log-likelihood: -6467.982364428316
+
+run: 6 -log-likelihood: -6467.98236442832
+
+run: 7 -log-likelihood: -6467.982364428318
+
+run: 8 -log-likelihood: -6467.982364428318
+
+run: 9 -log-likelihood: -6467.982364428318
+
+run: 10 -log-likelihood: -6467.982364428321
+
+itteration = 500
+
+run: 1 -log-likelihood: -6467.982364428319
+
+run: 2 -log-likelihood: -6467.982364428321
+
+run: 3 -log-likelihood: -6467.982364428321
+
+run: 4 -log-likelihood: -6467.982364428319
+
+run: 5 -log-likelihood: -6467.982364428321
+
+run: 6 -log-likelihood: -6467.982364428321
+
+run: 7 -log-likelihood: -6467.982364428319
+
+run: 8 -log-likelihood: -6467.982364428321
+
+run: 9 -log-likelihood: -6467.982364428321
+
+run: 10 -log-likelihood: -6467.982364428319
+
+max of 150: -6467.982364428316 > min of 500:-6467.982364428321
+
+as we can see run 5 with 150 itteration did (a little bit) better than run 2 with 500
+but the difference between different run is way smaller between the 500 iteration than the 150
