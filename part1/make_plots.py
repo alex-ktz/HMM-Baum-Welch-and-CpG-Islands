@@ -15,8 +15,8 @@ Graphs (saved in ./plots/):
     maxiter              max_iter_effect.png         final log-likelihood vs max_iter, 10 seeds
     inits                initializations.png         convergence for different initializations
 
-Training is slow (pure-Python forward/backward), so results are cached in ./plots/cache/.
-First full run: ~25 minutes. After that, redrawing takes a few seconds.
+Training results are cached in ./plots/cache/. A full fresh run takes ~2 minutes
+(vectorized EM); after that, redrawing takes a few seconds.
 
 This file is NOT part of the graded code: q_em.py must stay free of matplotlib.
 """
