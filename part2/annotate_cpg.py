@@ -1,6 +1,7 @@
 from Bio import SeqIO  # pip install biopython
 import argparse
 import gzip
+import os
 import re
 import time
 import numpy as np
@@ -27,7 +28,7 @@ for _i, _b in enumerate(BASES):
 PSEUDOCOUNT = 1.0     # add-one smoothing: no probability is ever exactly 0
 
 # Chosen on the validation set (see --validate):
-#   SWITCH_SCALE = 6     switching in/out of an island is made 7x cheaper than the MLE,
+#   SWITCH_SCALE = 7     switching in/out of an island is made 7x cheaper than the MLE,
 #                        which stops islands from over-extending into GC-rich flanks.
 #   Only the longest predicted island is kept (every sequence contains exactly one).
 SWITCH_SCALE = 7.0
@@ -47,16 +48,12 @@ def parse_fasta_file(file_path: str):
         dict: A dictionary with sequence IDs as keys and DNA sequences as values.
     """
     sequences = {}
-
-    if file_path.endswith('.gz'):
-        with gzip.open(file_path, 'rt') as file_handle:
-            for record in SeqIO.parse(file_handle, "fasta"):
-                sequences[record.id] = str(record.seq)
-    else:
-        with open(file_path, 'r') as file_handle:
-            for record in SeqIO.parse(file_handle, "fasta"):
-                sequences[record.id] = str(record.seq)
-
+    opener = gzip.open if file_path.endswith('.gz') else open
+    with opener(file_path, 'rt') as file_handle:
+        for record in SeqIO.parse(file_handle, "fasta"):
+            if record.id in sequences:
+                raise ValueError(f"Duplicate sequence ID in {file_path}: {record.id}")
+            sequences[record.id] = str(record.seq)
     return sequences
 
 
@@ -76,6 +73,10 @@ def prepare_training_data(sequence_file: str, label_file: str):
 
     if sequences.keys() != labels.keys():
         raise ValueError("Mismatch between sequence IDs and label IDs in the provided files.")
+
+    for seq_id in sequences:
+        if len(sequences[seq_id]) != len(labels[seq_id]):
+            raise ValueError(f"Sequence and label lengths differ for {seq_id}.")
 
     return [(sequences[seq_id], labels[seq_id]) for seq_id in sequences]
 
@@ -192,6 +193,9 @@ def viterbi(log_initial, log_transition, sequence):
     Returns:
         np.ndarray of ints: the best state index at each position.
     """
+    if len(sequence) == 0:
+        return np.empty(0, dtype=int)
+
     #starting the emission matrice into -inf for impossible transition (c->G+) and 0 for possible (T->T+)
     bases = bases_to_index(sequence)
     log_e = np.where(STATE_BASE[None, :] == bases[:, None], 0.0, -np.inf)
@@ -329,15 +333,19 @@ def run_validation(training_data):
 #                 MAIN
 # =====================================================
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--fasta_path", type=str)
-    parser.add_argument("--output_file", type=str)
-    parser.add_argument("--validate", action="store_true")   # development only
+    parser = argparse.ArgumentParser(description="Annotate CpG islands with an 8-state HMM")
+    parser.add_argument("--fasta_path", type=str, help="input FASTA (plain or .gz)")
+    parser.add_argument("--output_file", type=str, help="output annotations (gzipped FASTA)")
+    parser.add_argument("--validate", action="store_true", help="development: 80/20 validation report")
 
     args = parser.parse_args()
+    if not args.validate and not (args.fasta_path and args.output_file):
+        parser.error("--fasta_path and --output_file are required (or use --validate)")
 
-    training_sequences_path = r"data/CpG-islands.2K.seq.fa"
-    training_labels_path = r"data/CpG-islands.2K.lbl.fa"
+    # Training data lives next to this script, so it works from any working directory
+    data_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+    training_sequences_path = os.path.join(data_dir, "CpG-islands.2K.seq.fa")
+    training_labels_path = os.path.join(data_dir, "CpG-islands.2K.lbl.fa")
 
     # Prepare training data
     training_data = prepare_training_data(training_sequences_path, training_labels_path)
