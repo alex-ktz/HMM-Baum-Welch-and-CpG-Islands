@@ -1,18 +1,18 @@
-# Computational Biology – Exercise 2: EM and CpG islands
+# Hidden Markov Models: Baum–Welch EM and CpG Island Detection
 
-Two hidden Markov model tasks.
+Two hidden Markov model projects: unsupervised parameter learning with Baum–Welch, and supervised CpG island annotation with Viterbi decoding.
 
-## Part 1: Baum–Welch EM on a two-coin HMM (`part1/`)
+## Baum–Welch EM on a two-coin HMM (`coin-hmm-baum-welch/`)
 
 200 sequences of 50 coin tosses (`data/q_coins.seq.fa`) are produced by a hidden
-two-state (fair / loaded) process. `q_em.py` learns the transition and emission
+two-state (fair / loaded) process. `baum_welch.py` learns the transition and emission
 matrices with Baum–Welch.
 
 ```bash
-python part1/q_em.py                          # 500 iterations, random init
-python part1/q_em.py --seed 1 --tol 1e-9      # reproducible, stop when converged
-python part1/q_em.py --restarts 10            # keep the best of 10 random inits
-python part1/make_plots.py                    # figures in part1/plots/
+python coin-hmm-baum-welch/baum_welch.py                      # 500 iterations, random init
+python coin-hmm-baum-welch/baum_welch.py --seed 1 --tol 1e-9  # reproducible, stop when converged
+python coin-hmm-baum-welch/baum_welch.py --restarts 10        # keep the best of 10 random inits
+python coin-hmm-baum-welch/make_plots.py                      # figures in coin-hmm-baum-welch/plots/
 ```
 
 Implementation notes:
@@ -31,14 +31,14 @@ Transition            Emission (H, T)
  [0.094 0.906]]        [0.501 0.499]]
 ```
 
-## Part 2: CpG island annotation (`part2/`)
+## CpG island annotation (`cpg-island-hmm/`)
 
 An 8-state HMM (A+ C+ G+ T+ inside an island, A− C− G− T− outside), trained by
 counting on the labelled data, then decoded with Viterbi.
 
 ```bash
-python part2/annotate_cpg.py --fasta_path input.fa --output_file predictions.fa.gz
-python part2/annotate_cpg.py --validate       # 80/20 validation report and sweeps
+python cpg-island-hmm/annotate_cpg.py --fasta_path input.fa --output_file predictions.fa.gz
+python cpg-island-hmm/annotate_cpg.py --validate       # 80/20 validation report and sweeps
 ```
 
 Two refinements chosen on the validation set:

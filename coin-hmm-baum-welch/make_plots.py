@@ -18,7 +18,7 @@ Graphs (saved in ./plots/):
 Training results are cached in ./plots/cache/. A full fresh run takes ~2 minutes
 (vectorized EM); after that, redrawing takes a few seconds.
 
-This file is NOT part of the graded code: q_em.py must stay free of matplotlib.
+Plotting lives here so that baum_welch.py has no matplotlib dependency.
 """
 import argparse
 import contextlib
@@ -34,7 +34,7 @@ import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from q_em import HMM_EM, read_fasta_sequences
+from baum_welch import HMM_EM, read_fasta_sequences
 
 DATA = os.path.join(HERE, "data", "q_coins.seq.fa")
 OUT = os.path.join(HERE, "plots")
